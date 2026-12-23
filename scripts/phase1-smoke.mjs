@@ -159,6 +159,7 @@ async function main() {
       CORS_ORIGIN: `http://127.0.0.1:${frontendPort},http://localhost:${frontendPort}`,
       VITE_PORT: String(frontendPort),
       VITE_BACKEND_URL: `http://127.0.0.1:${backendPort}`,
+      SIMULATOR_ENABLED: 'false',
     },
   });
 

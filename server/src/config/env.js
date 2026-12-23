@@ -51,6 +51,13 @@ const envSchema = z.object({
   ADMIN_EMAIL: z.string().trim().optional(),
   ADMIN_PASSWORD: z.string().optional(),
   ADMIN_NAME: z.string().trim().optional(),
+  SIMULATOR_ENABLED: z
+    .string()
+    .optional()
+    .default('true')
+    .transform((val) => val.toLowerCase() !== 'false'),
+  SIMULATOR_INTERVAL_MS: z.coerce.number().int().min(100).max(60000).default(2000),
+  SIMULATOR_MATCH_ID: z.string().trim().min(1).default('demo'),
 });
 
 export function parseEnv(rawEnv = process.env) {

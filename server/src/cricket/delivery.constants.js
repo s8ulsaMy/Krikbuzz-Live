@@ -1,0 +1,29 @@
+export const MAX_OVERS_PER_INNINGS = 20;
+export const MAX_WICKETS_PER_INNINGS = 10;
+export const LEGAL_BALLS_PER_OVER = 6;
+
+export const EXTRA_TYPES = Object.freeze({
+  WIDE: 'WIDE',
+  NO_BALL: 'NO_BALL',
+  BYE: 'BYE',
+  LEG_BYE: 'LEG_BYE',
+  PENALTY: 'PENALTY',
+});
+
+export const WICKET_TYPES = Object.freeze({
+  BOWLED: 'BOWLED',
+  CAUGHT: 'CAUGHT',
+  CAUGHT_AND_BOWLED: 'CAUGHT_AND_BOWLED',
+  LBW: 'LBW',
+  RUN_OUT: 'RUN_OUT',
+  STUMPED: 'STUMPED',
+  HIT_WICKET: 'HIT_WICKET',
+});
+
+export const NO_BALL_ALLOWED_WICKET_TYPES = new Set([WICKET_TYPES.RUN_OUT]);
+
+export const WIDE_ALLOWED_WICKET_TYPES = new Set([
+  WICKET_TYPES.STUMPED,
+  WICKET_TYPES.RUN_OUT,
+  WICKET_TYPES.HIT_WICKET,
+]);

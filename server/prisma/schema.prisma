@@ -36,6 +36,7 @@ enum MatchOverStatus {
   OPEN
   IN_PROGRESS
   COMPLETED
+  CANCELLED
 }
 
 enum ExtraType {

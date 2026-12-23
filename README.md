@@ -41,14 +41,19 @@ krikbuzz-live/
 
 ## Available Scripts
 
-- `npm run dev` — Start both server and client concurrently
+- `npm run dev` — Start Express server, React client, and simulator worker concurrently
 - `npm run dev:server` — Start backend with file watch
 - `npm run dev:client` — Start Vite frontend dev server
+- `npm run dev:simulator` — Start simulator worker with file watch
+- `npm run simulator` — Run simulator worker (production mode)
 - `npm run build` — Build frontend for production
 - `npm run test` — Run Phase 1 HTTP & WebSocket unit tests
+- `npm run test:cricket` — Run pure cricket engine unit tests
 - `npm run test:smoke` — Run Phase 1 end-to-end smoke test
 - `npm run test:db` — Run PostgreSQL & Prisma integration tests
 - `npm run test:auth` — Run authentication, JWT & RBAC integration tests
+- `npm run test:simulator` — Run simulator & atomic ball persistence integration tests
+- `npm run test:matches` — Run matches, balls & simulation API contract tests
 - `npm run admin:create` — Securely bootstrap an `ADMIN` account from env vars
 - `npm run db:up` — Start local PostgreSQL 17 container (`docker compose`)
 - `npm run db:down` — Stop local PostgreSQL container (preserves volume)
@@ -79,3 +84,11 @@ See [docs/AUTHENTICATION.md](docs/AUTHENTICATION.md) for the full security desig
 - `POST /api/auth/login` — Authenticate (`{ email, password }`), returns `{ token, user }`
 - `GET /api/auth/me` — Return current authenticated user (`Authorization: Bearer <token>`)
 - **Admin Bootstrap**: Set `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and `ADMIN_NAME` in `.env` and run `npm run admin:create` (never creates admins on normal startup or silently promotes `fan` accounts).
+
+## Cricket Engine & Live Simulator
+
+See [docs/CRICKET_ENGINE.md](docs/CRICKET_ENGINE.md) and [docs/SIMULATOR.md](docs/SIMULATOR.md).
+
+- `GET /api/matches` — List matches with DB-derived score, wickets, overs, and run rate
+- `GET /api/matches/:id/balls?since=0` — Return all persisted balls with `seq > since` ordered `seq ASC`
+- `POST /api/matches/:id/simulate` — `ADMIN`-only endpoint accepting `{ "action": "pause" | "resume" }`
