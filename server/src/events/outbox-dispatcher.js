@@ -6,6 +6,16 @@ import {
 } from './outbox.repository.js';
 
 export function buildNotificationEnvelope(event) {
+  if (event.eventType === 'leaderboard.updated') {
+    return {
+      type: event.eventType,
+      matchId: event.aggregateId,
+      innings: event.payload?.innings ?? null,
+      over: event.payload?.over ?? null,
+      eventKey: event.eventKey,
+    };
+  }
+
   return {
     type: event.eventType,
     matchId: event.aggregateId,

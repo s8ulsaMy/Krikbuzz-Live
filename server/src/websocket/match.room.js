@@ -103,12 +103,24 @@ export function createMatchRoom({
     }
   };
 
+  const broadcastNotification = (payload) => {
+    if (members.size === 0) return;
+    const serialized = JSON.stringify(payload);
+    for (const conn of members) {
+      const sent = connectionManager.sendSerialized(conn, serialized);
+      if (!sent) {
+        members.delete(conn);
+      }
+    }
+  };
+
   return {
     matchId,
     members,
     addClient,
     removeClient,
     notify,
+    broadcastNotification,
     isEmpty: () => members.size === 0,
     getMetrics: () => ({
       matchId,

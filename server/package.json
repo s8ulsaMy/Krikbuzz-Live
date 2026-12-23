@@ -19,6 +19,7 @@
     "test:outbox": "node --test tests/integration/outbox.test.js",
     "test:websocket": "node --test tests/integration/websocket.test.js tests/integration/websocket-replay.test.js",
     "test:realtime": "node --test tests/integration/redis-fanout.test.js",
+    "test:predictions": "node --test tests/unit/prediction-engine.test.js tests/integration/predictions.test.js tests/integration/prediction-locking.test.js tests/integration/leaderboard.test.js",
     "admin:create": "node ../scripts/create-admin.mjs",
     "db:generate": "prisma generate",
     "db:validate": "prisma validate",

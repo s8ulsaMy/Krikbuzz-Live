@@ -53,6 +53,7 @@ krikbuzz-live/
 - `npm run test:outbox` — Run outbox reliability & Redis recovery tests
 - `npm run test:websocket` — Run WebSocket contract, replay & race tests
 - `npm run test:realtime` — Run multi-instance Redis fan-out & 50-client benchmark
+- `npm run test:predictions` — Run over prediction, locking, scoring & leaderboard tests
 - `npm run build` — Build frontend for production
 - `npm run test` — Run Phase 1 HTTP & WebSocket unit tests
 - `npm run test:cricket` — Run pure cricket engine unit tests
@@ -106,3 +107,10 @@ See [docs/REALTIME_ARCHITECTURE.md](docs/REALTIME_ARCHITECTURE.md) for the repla
 
 - **WebSocket URL**: `ws://localhost:4000/ws?matchId=demo&since=0`
 - **Reconnection**: Client service ([websocket.service.js](client/src/services/websocket.service.js)) persists `krikbuzz:lastSeq:<matchId>`, reconnects with exponential backoff + jitter, and recovers any sequence gaps via `GET /api/matches/:id/balls?since=<lastSeq>`.
+
+## Over Predictions & Live Leaderboard
+
+See [docs/PREDICTIONS.md](docs/PREDICTIONS.md) for atomic locking, bucket scoring, and `VOID` handling.
+
+- `POST /api/matches/:id/predictions` — `FAN`-only endpoint to predict runs (`"0-5"`, `"6-10"`, `"11+"`) for an `OPEN` over
+- `GET /api/matches/:id/leaderboard` — Public live leaderboard aggregated from `SCORED` predictions

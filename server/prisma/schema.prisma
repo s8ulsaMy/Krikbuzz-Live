@@ -77,6 +77,12 @@ enum OutboxStatus {
   FAILED
 }
 
+enum PredictionStatus {
+  PENDING
+  SCORED
+  VOID
+}
+
 model User {
   id           String        @id @default(cuid())
   name         String
@@ -239,7 +245,8 @@ model Prediction {
   userId    String
   overId    String
   bucket    PredictionBucket
-  points    Int?
+  status    PredictionStatus @default(PENDING)
+  points    Int              @default(0)
   scoredAt  DateTime?
   createdAt DateTime         @default(now())
   updatedAt DateTime         @updatedAt
@@ -247,7 +254,7 @@ model Prediction {
   over      MatchOver        @relation(fields: [overId], references: [id], onDelete: Restrict)
 
   @@unique([userId, overId])
-  @@index([overId])
+  @@index([overId, status])
   @@index([points])
 }
 

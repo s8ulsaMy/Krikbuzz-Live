@@ -5,6 +5,10 @@ import { validateDelivery } from '../cricket/delivery.validator.js';
 import { applyDeliveryToInnings } from '../cricket/innings.engine.js';
 import { applyDeliveryToOver } from '../cricket/over.engine.js';
 import { selectNextBowler } from '../cricket/player.engine.js';
+import {
+  scoreCompletedOverTx,
+  voidCancelledOversTx,
+} from '../predictions/prediction.service.js';
 import { NotFoundError } from '../utils/errors.js';
 
 const MAX_TX_RETRIES = 5;
@@ -182,6 +186,16 @@ export async function recordSimulatedDelivery(
             },
           });
 
+          if (overUpdate.isOverCompleted || inningsUpdate.inningsCompleted) {
+            await scoreCompletedOverTx(tx, {
+              matchId: match.id,
+              inningsNumber: innings.inningsNumber,
+              overId: activeOver.id,
+              overNumber: activeOver.overNumber,
+              now,
+            });
+          }
+
           await tx.innings.update({
             where: { id: innings.id },
             data: {
@@ -209,6 +223,8 @@ export async function recordSimulatedDelivery(
                 status: 'CANCELLED',
               },
             });
+
+            await voidCancelledOversTx(tx, { inningsId: innings.id });
 
             nextInningsNumber = match.currentInnings + 1;
             const nextBattingTeamId = innings.bowlingTeamId;

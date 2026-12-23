@@ -23,7 +23,16 @@ export function createMatchRoomManager({
     rooms.set(matchId, room);
 
     if (eventBus) {
-      const unsub = eventBus.subscribeMatch(matchId, () => {
+      const unsub = eventBus.subscribeMatch(matchId, (notification) => {
+        if (notification?.type === 'leaderboard.updated') {
+          room.broadcastNotification({
+            type: 'leaderboard',
+            matchId,
+            innings: notification.innings ?? null,
+            over: notification.over ?? null,
+          });
+          return;
+        }
         room.notify();
       });
       unsubscribers.set(matchId, unsub);
