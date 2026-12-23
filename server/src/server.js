@@ -12,12 +12,17 @@ export function createServer(config) {
   const wsManager = attachWebSocketServer(httpServer, {
     logger,
     heartbeatIntervalMs: config.WS_HEARTBEAT_INTERVAL_MS,
+    maxBufferedBytes: config.WS_MAX_BUFFERED_BYTES,
+    redisUrl: config.REDIS_URL,
+    redisEnabled: config.REDIS_ENABLED,
+    hasDatabase: Boolean(config.DATABASE_URL),
   });
 
   let isShuttingDown = false;
 
-  const start = () =>
-    new Promise((resolve, reject) => {
+  const start = async () => {
+    await wsManager.start();
+    return new Promise((resolve, reject) => {
       httpServer.once('error', reject);
       httpServer.listen(config.PORT, config.HOST, () => {
         httpServer.off('error', reject);
@@ -30,6 +35,7 @@ export function createServer(config) {
         resolve({ port, address });
       });
     });
+  };
 
   const shutdown = async (signal = 'SIGTERM') => {
     if (isShuttingDown) return;

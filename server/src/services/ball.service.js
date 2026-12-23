@@ -263,8 +263,9 @@ export async function recordSimulatedDelivery(
           await tx.outboxEvent.create({
             data: {
               eventKey: `ball:${match.id}:${nextSeq}`,
-              aggregateType: 'Match',
+              aggregateType: 'MATCH',
               aggregateId: match.id,
+              aggregateSeq: nextSeq,
               eventType: 'ball.created',
               status: 'PENDING',
               payload: {

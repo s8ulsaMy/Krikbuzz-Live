@@ -160,6 +160,8 @@ async function main() {
       VITE_PORT: String(frontendPort),
       VITE_BACKEND_URL: `http://127.0.0.1:${backendPort}`,
       SIMULATOR_ENABLED: 'false',
+      REDIS_ENABLED: 'false',
+      OUTBOX_ENABLED: 'false',
     },
   });
 

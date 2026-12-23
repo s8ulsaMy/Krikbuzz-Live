@@ -283,6 +283,7 @@ model OutboxEvent {
   eventKey      String       @unique
   aggregateType String
   aggregateId   String
+  aggregateSeq  Int?
   eventType     String
   payload       Json
   status        OutboxStatus @default(PENDING)
@@ -293,6 +294,7 @@ model OutboxEvent {
   publishedAt   DateTime?
   lastErrorCode String?
 
+  @@unique([aggregateType, aggregateId, aggregateSeq])
   @@index([status, availableAt])
   @@index([aggregateType, aggregateId])
 }

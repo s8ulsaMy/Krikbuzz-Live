@@ -41,11 +41,18 @@ krikbuzz-live/
 
 ## Available Scripts
 
-- `npm run dev` — Start Express server, React client, and simulator worker concurrently
+- `npm run dev` — Start Express server, React client, simulator worker, and outbox worker concurrently
 - `npm run dev:server` — Start backend with file watch
 - `npm run dev:client` — Start Vite frontend dev server
 - `npm run dev:simulator` — Start simulator worker with file watch
+- `npm run dev:outbox` — Start outbox dispatcher worker with file watch
 - `npm run simulator` — Run simulator worker (production mode)
+- `npm run outbox` — Run outbox dispatcher worker (production mode)
+- `npm run infra:up` — Start PostgreSQL 17 and Redis 7 containers
+- `npm run infra:down` — Stop infrastructure containers without deleting volumes
+- `npm run test:outbox` — Run outbox reliability & Redis recovery tests
+- `npm run test:websocket` — Run WebSocket contract, replay & race tests
+- `npm run test:realtime` — Run multi-instance Redis fan-out & 50-client benchmark
 - `npm run build` — Build frontend for production
 - `npm run test` — Run Phase 1 HTTP & WebSocket unit tests
 - `npm run test:cricket` — Run pure cricket engine unit tests
@@ -92,3 +99,10 @@ See [docs/CRICKET_ENGINE.md](docs/CRICKET_ENGINE.md) and [docs/SIMULATOR.md](doc
 - `GET /api/matches` — List matches with DB-derived score, wickets, overs, and run rate
 - `GET /api/matches/:id/balls?since=0` — Return all persisted balls with `seq > since` ordered `seq ASC`
 - `POST /api/matches/:id/simulate` — `ADMIN`-only endpoint accepting `{ "action": "pause" | "resume" }`
+
+## Realtime WebSocket Hub & Redis Pub/Sub
+
+See [docs/REALTIME_ARCHITECTURE.md](docs/REALTIME_ARCHITECTURE.md) for the replay barrier, outbox ordering, and multi-instance fan-out design.
+
+- **WebSocket URL**: `ws://localhost:4000/ws?matchId=demo&since=0`
+- **Reconnection**: Client service ([websocket.service.js](client/src/services/websocket.service.js)) persists `krikbuzz:lastSeq:<matchId>`, reconnects with exponential backoff + jitter, and recovers any sequence gaps via `GET /api/matches/:id/balls?since=<lastSeq>`.

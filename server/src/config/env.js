@@ -58,6 +58,21 @@ const envSchema = z.object({
     .transform((val) => val.toLowerCase() !== 'false'),
   SIMULATOR_INTERVAL_MS: z.coerce.number().int().min(100).max(60000).default(2000),
   SIMULATOR_MATCH_ID: z.string().trim().min(1).default('demo'),
+  REDIS_URL: z.string().trim().default('redis://127.0.0.1:6379'),
+  REDIS_ENABLED: z
+    .string()
+    .optional()
+    .default('true')
+    .transform((val) => val.toLowerCase() !== 'false'),
+  OUTBOX_ENABLED: z
+    .string()
+    .optional()
+    .default('true')
+    .transform((val) => val.toLowerCase() !== 'false'),
+  OUTBOX_POLL_INTERVAL_MS: z.coerce.number().int().min(20).max(10000).default(100),
+  OUTBOX_MAX_ATTEMPTS: z.coerce.number().int().min(1).max(100).default(10),
+  OUTBOX_LOCK_KEY: z.coerce.number().int().default(73849202),
+  WS_MAX_BUFFERED_BYTES: z.coerce.number().int().min(1024).default(1048576),
 });
 
 export function parseEnv(rawEnv = process.env) {
@@ -71,6 +86,15 @@ export function parseEnv(rawEnv = process.env) {
   }
 
   const data = parsed.data;
+
+  if (data.NODE_ENV === 'production') {
+    if (!data.REDIS_ENABLED) {
+      throw new Error('Invalid environment configuration: REDIS_ENABLED must be true in production');
+    }
+    if (!data.REDIS_URL) {
+      throw new Error('Invalid environment configuration: REDIS_URL is required in production');
+    }
+  }
 
   if (data.NODE_ENV === 'production' || data.JWT_SECRET !== undefined) {
     const jwtError = validateJwtSecretValue(data.JWT_SECRET);
