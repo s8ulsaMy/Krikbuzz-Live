@@ -1,0 +1,70 @@
+# Krikbuzz Live
+
+A real-time cricket match centre with AI, built for the Acciojob INDIA AI OPEN Full Stack Developer Challenge.
+
+## Tech Stack
+
+- **Frontend**: React, Vite, React Router (JavaScript ES Modules)
+- **Backend**: Node.js, Express, native WebSocket (`ws`) on a single HTTP server
+- **Validation & Security**: Zod, Helmet, CORS
+
+## Monorepo Structure
+
+```text
+krikbuzz-live/
+├── client/          # React + Vite frontend
+├── server/          # Express + ws backend
+├── scripts/         # Setup and operational scripts
+├── docs/            # Architecture and implementation plan
+├── package.json     # npm workspaces & root scripts
+├── .env.example     # Environment variable template
+└── AGENTS.md        # Project development rules
+```
+
+## Getting Started
+
+1. Copy `.env.example` to `.env` and adjust values if needed:
+   ```bash
+   cp .env.example .env
+   ```
+2. Install all workspace dependencies from the repository root:
+   ```bash
+   npm install
+   ```
+3. Run both backend and frontend in development mode:
+   ```bash
+   npm run dev
+   ```
+   - Backend API: `http://localhost:4000` (`GET /api/health`)
+   - WebSocket endpoint: `ws://localhost:4000/ws?matchId=demo&since=0`
+   - Frontend dev server: `http://localhost:5173` (proxies `/api` and `/ws` to backend)
+
+## Available Scripts
+
+- `npm run dev` — Start both server and client concurrently
+- `npm run dev:server` — Start backend with file watch
+- `npm run dev:client` — Start Vite frontend dev server
+- `npm run build` — Build frontend for production
+- `npm run test` — Run Phase 1 HTTP & WebSocket unit tests
+- `npm run test:smoke` — Run Phase 1 end-to-end smoke test
+- `npm run test:db` — Run PostgreSQL & Prisma integration tests
+- `npm run db:up` — Start local PostgreSQL 17 container (`docker compose`)
+- `npm run db:down` — Stop local PostgreSQL container (preserves volume)
+- `npm run db:validate` — Validate Prisma schema
+- `npm run db:generate` — Generate Prisma Client into `server/src/generated/prisma`
+- `npm run db:migrate:dev` — Run Prisma migrations in development
+- `npm run db:migrate:deploy` — Apply pending migrations
+- `npm run db:seed` — Idempotently seed `"demo"` match, teams, players, and initial over
+- `npm run db:verify` — Run automated Phase 2 database verification (`scripts/phase2-smoke.mjs`)
+
+## Database Setup (PostgreSQL 17 + Prisma 7)
+
+See [docs/DATABASE.md](docs/DATABASE.md) for the full data model, constraints, and Neon production connection details.
+
+```bash
+npm run db:up
+npm run db:generate
+npm run db:migrate:deploy
+npm run db:seed
+npm run db:verify
+```

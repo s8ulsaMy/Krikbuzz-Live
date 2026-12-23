@@ -1,0 +1,38 @@
+{
+  "name": "krikbuzz-live",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Krikbuzz Live — Real-time cricket match centre with AI",
+  "type": "module",
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "scripts": {
+    "dev": "concurrently -n server,client -c cyan,green \"npm run dev:server\" \"npm run dev:client\"",
+    "dev:server": "npm --workspace=server run dev",
+    "dev:client": "npm --workspace=client run dev",
+    "build": "npm --workspace=client run build",
+    "start": "npm --workspace=server run start",
+    "test": "npm --workspace=server run test",
+    "test:db": "npm --workspace=server run test:db",
+    "test:smoke": "node scripts/phase1-smoke.mjs",
+    "db:up": "docker compose up -d postgres",
+    "db:down": "docker compose stop postgres",
+    "db:logs": "docker compose logs -f postgres",
+    "db:generate": "npm --workspace=server run db:generate",
+    "db:validate": "npm --workspace=server run db:validate",
+    "db:migrate:dev": "npm --workspace=server run db:migrate:dev",
+    "db:migrate:deploy": "npm --workspace=server run db:migrate:deploy",
+    "db:seed": "npm --workspace=server run db:seed",
+    "db:studio": "npm --workspace=server run db:studio",
+    "db:verify": "node scripts/phase2-smoke.mjs"
+  },
+  "devDependencies": {
+    "concurrently": "9.1.2"
+  },
+  "engines": {
+    "node": ">=22.0.0",
+    "npm": ">=10.0.0"
+  }
+}

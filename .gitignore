@@ -37,3 +37,6 @@ pnpm-debug.log*
 credentials.json
 *service-account*.json
 *.secret
+
+# Generated Prisma Client
+server/src/generated/
