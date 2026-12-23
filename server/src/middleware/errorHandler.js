@@ -11,15 +11,18 @@ export function createErrorHandler(logger, isProduction = false) {
       });
     }
 
-    const statusCode = err.statusCode || err.status || 500;
+    const isPrismaError = typeof err?.code === 'string' && err.code.startsWith('P');
+    const statusCode = isPrismaError ? 500 : err.statusCode || err.status || 500;
     const message =
-      statusCode >= 500 && isProduction ? 'Internal Server Error' : err.message || 'Internal Server Error';
+      statusCode >= 500 && (isProduction || isPrismaError)
+        ? 'Internal Server Error'
+        : err.message || 'Internal Server Error';
 
     logger.error('Request error', {
       method: req.method,
       path: req.originalUrl,
       statusCode,
-      message: err.message,
+      message: isPrismaError ? `Database error (${err.code})` : err.message,
     });
 
     return res.status(statusCode).json({

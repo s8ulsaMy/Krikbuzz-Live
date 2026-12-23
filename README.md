@@ -48,6 +48,8 @@ krikbuzz-live/
 - `npm run test` — Run Phase 1 HTTP & WebSocket unit tests
 - `npm run test:smoke` — Run Phase 1 end-to-end smoke test
 - `npm run test:db` — Run PostgreSQL & Prisma integration tests
+- `npm run test:auth` — Run authentication, JWT & RBAC integration tests
+- `npm run admin:create` — Securely bootstrap an `ADMIN` account from env vars
 - `npm run db:up` — Start local PostgreSQL 17 container (`docker compose`)
 - `npm run db:down` — Stop local PostgreSQL container (preserves volume)
 - `npm run db:validate` — Validate Prisma schema
@@ -68,3 +70,12 @@ npm run db:migrate:deploy
 npm run db:seed
 npm run db:verify
 ```
+
+## Authentication & Roles
+
+See [docs/AUTHENTICATION.md](docs/AUTHENTICATION.md) for the full security design.
+
+- `POST /api/auth/signup` — Register a `fan` account (`{ email, password, name }`), returns `{ token, user }`
+- `POST /api/auth/login` — Authenticate (`{ email, password }`), returns `{ token, user }`
+- `GET /api/auth/me` — Return current authenticated user (`Authorization: Bearer <token>`)
+- **Admin Bootstrap**: Set `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and `ADMIN_NAME` in `.env` and run `npm run admin:create` (never creates admins on normal startup or silently promotes `fan` accounts).

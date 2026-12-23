@@ -9,6 +9,28 @@ const rootEnvPath = path.resolve(__dirname, '../../../.env');
 
 dotenv.config({ path: rootEnvPath });
 
+export const WEAK_JWT_SECRETS = new Set([
+  'replace-with-secure-random-secret',
+  'replace-with-secure-random-secret-at-least-32-chars',
+  'local-dev-jwt-secret-change-in-production',
+  'changeme',
+  'secret',
+  'jwt-secret',
+]);
+
+export function validateJwtSecretValue(secret) {
+  if (!secret || typeof secret !== 'string') {
+    return 'JWT_SECRET is required';
+  }
+  if (secret.length < 32) {
+    return 'JWT_SECRET must be at least 32 characters long';
+  }
+  if (WEAK_JWT_SECRETS.has(secret)) {
+    return 'JWT_SECRET must not use an insecure placeholder value';
+  }
+  return null;
+}
+
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().min(0).max(65535).default(4000),
@@ -22,6 +44,13 @@ const envSchema = z.object({
   DB_POOL_MAX: z.coerce.number().int().min(1).max(100).default(10),
   DB_IDLE_TIMEOUT_MS: z.coerce.number().int().min(1000).default(30000),
   DB_CONNECTION_TIMEOUT_MS: z.coerce.number().int().min(500).default(5000),
+  JWT_SECRET: z.string().optional(),
+  JWT_EXPIRES_IN: z.string().trim().min(1).default('1h'),
+  JWT_ISSUER: z.string().trim().min(1).default('krikbuzz-live'),
+  JWT_AUDIENCE: z.string().trim().min(1).default('krikbuzz-live-api'),
+  ADMIN_EMAIL: z.string().trim().optional(),
+  ADMIN_PASSWORD: z.string().optional(),
+  ADMIN_NAME: z.string().trim().optional(),
 });
 
 export function parseEnv(rawEnv = process.env) {
@@ -35,6 +64,14 @@ export function parseEnv(rawEnv = process.env) {
   }
 
   const data = parsed.data;
+
+  if (data.NODE_ENV === 'production' || data.JWT_SECRET !== undefined) {
+    const jwtError = validateJwtSecretValue(data.JWT_SECRET);
+    if (jwtError && (data.NODE_ENV === 'production' || data.JWT_SECRET !== '')) {
+      throw new Error(`Invalid environment configuration: ${jwtError}`);
+    }
+  }
+
   const corsOrigins = data.CORS_ORIGIN.split(',')
     .map((origin) => origin.trim())
     .filter(Boolean);
