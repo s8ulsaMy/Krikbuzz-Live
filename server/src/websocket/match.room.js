@@ -6,6 +6,7 @@ import {
 } from './replay.service.js';
 import { fetchChatMessagesAfterSeq } from '../chat/chat.repository.js';
 import { formatChatMessage } from '../chat/chat.service.js';
+import { fetchCommentaryAfterSeq } from '../ai/commentary/commentary.repository.js';
 
 export function createMatchRoom({
   matchId,
@@ -22,6 +23,10 @@ export function createMatchRoom({
   let chatDraining = false;
   let chatDirty = false;
   let chatDrainPromise = null;
+
+  let commentaryDraining = false;
+  let commentaryDirty = false;
+  let commentaryDrainPromise = null;
 
   const addClient = (conn) => {
     members.add(conn);
@@ -176,6 +181,70 @@ export function createMatchRoom({
     }
   };
 
+  const notifyCommentary = () => {
+    commentaryDirty = true;
+    if (!commentaryDraining && members.size > 0) {
+      commentaryDrainPromise = runCommentaryDrain();
+    }
+    return commentaryDrainPromise;
+  };
+
+  const runCommentaryDrain = async () => {
+    commentaryDraining = true;
+    try {
+      while (commentaryDirty && members.size > 0) {
+        commentaryDirty = false;
+
+        let minSeq = Infinity;
+        for (const conn of members) {
+          const seq = conn.lastSentCommentarySeq ?? 0;
+          if (seq < minSeq) {
+            minSeq = seq;
+          }
+        }
+        if (!Number.isFinite(minSeq)) {
+          continue;
+        }
+
+        const records = await fetchCommentaryAfterSeq(matchId, minSeq, 100);
+        for (const rec of records) {
+          const seq = rec.ball.seq;
+          const serialized = JSON.stringify({
+            type: 'commentary',
+            matchId,
+            seq,
+            ballId: rec.ballId,
+            commentaryId: rec.id,
+            commentary: rec.text,
+            generatedAt: rec.generatedAt ? rec.generatedAt.toISOString() : null,
+          });
+
+          for (const conn of members) {
+            if ((conn.lastSentCommentarySeq ?? 0) < seq) {
+              const sent = connectionManager.sendSerialized(conn, serialized);
+              if (sent) {
+                conn.lastSentCommentarySeq = seq;
+              } else {
+                members.delete(conn);
+              }
+            }
+          }
+        }
+      }
+    } catch (err) {
+      logger?.error('Error draining commentary for match room', {
+        matchId,
+        message: err.message,
+      });
+    } finally {
+      commentaryDraining = false;
+      commentaryDrainPromise = null;
+      if (commentaryDirty && members.size > 0) {
+        commentaryDrainPromise = runCommentaryDrain();
+      }
+    }
+  };
+
   const broadcastNotification = (payload) => {
     if (members.size === 0) return;
     const serialized = JSON.stringify(payload);
@@ -194,6 +263,7 @@ export function createMatchRoom({
     removeClient,
     notify,
     notifyChat,
+    notifyCommentary,
     broadcastNotification,
     isEmpty: () => members.size === 0,
     getMetrics: () => ({

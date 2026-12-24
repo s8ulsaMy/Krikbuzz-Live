@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import {
   getMatchBallsController,
+  getMatchCommentaryController,
   getMatchesController,
   simulateMatchController,
 } from '../controllers/match.controller.js';
@@ -9,14 +10,16 @@ import {
   getLeaderboardController,
 } from '../controllers/prediction.controller.js';
 import { createChatController } from '../chat/chat.controller.js';
+import { createAskMatchController } from '../ai/ask-match/ask-match.controller.js';
 import { requireAuth } from '../middleware/auth.middleware.js';
 import { requireRole } from '../middleware/role.middleware.js';
 
-export function createMatchRoutes({ chatService } = {}) {
+export function createMatchRoutes({ chatService, askMatchService } = {}) {
   const router = Router();
 
   router.get('/', getMatchesController);
   router.get('/:id/balls', getMatchBallsController);
+  router.get('/:id/commentary', getMatchCommentaryController);
   router.get('/:id/leaderboard', getLeaderboardController);
   router.post('/:id/predictions', requireAuth, requireRole('FAN'), createPredictionController);
   router.post('/:id/simulate', requireAuth, requireRole('ADMIN'), simulateMatchController);
@@ -25,6 +28,11 @@ export function createMatchRoutes({ chatService } = {}) {
     const chatController = createChatController(chatService);
     router.get('/:id/chat', chatController.getChatHistory);
     router.post('/:id/chat', requireAuth, chatController.postChat);
+  }
+
+  if (askMatchService) {
+    const askController = createAskMatchController(askMatchService);
+    router.post('/:id/ask', askController.askMatch);
   }
 
   return router;

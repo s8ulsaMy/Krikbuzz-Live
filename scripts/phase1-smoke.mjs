@@ -162,6 +162,7 @@ async function main() {
       SIMULATOR_ENABLED: 'false',
       REDIS_ENABLED: 'false',
       OUTBOX_ENABLED: 'false',
+      AI_COMMENTARY_ENABLED: 'false',
     },
   });
 

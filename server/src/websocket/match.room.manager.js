@@ -37,6 +37,10 @@ export function createMatchRoomManager({
           room.notifyChat();
           return;
         }
+        if (notification?.type === 'commentary.generated') {
+          room.notifyCommentary();
+          return;
+        }
         room.notify();
       });
       unsubscribers.set(matchId, unsub);

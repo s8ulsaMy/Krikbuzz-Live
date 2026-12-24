@@ -7,6 +7,7 @@ import { createChatRateLimiter } from './rate-limit/chat-rate-limit.js';
 import { createGeminiProvider } from './ai/gemini.provider.js';
 import { createModerationService } from './ai/moderation.service.js';
 import { createChatService } from './chat/chat.service.js';
+import { createAskMatchService } from './ai/ask-match/ask-match.service.js';
 
 export function createServer(config, overrides = {}) {
   const logger = createLogger(config.LOG_LEVEL);
@@ -39,6 +40,18 @@ export function createServer(config, overrides = {}) {
       logger,
     });
 
+  const askMatchRateLimiter =
+    overrides.askMatchRateLimiter ??
+    (config.REDIS_ENABLED
+      ? createChatRateLimiter({
+          redisUrl: config.REDIS_URL,
+          maxRequests: config.ASK_MATCH_RATE_LIMIT_MAX,
+          windowMs: config.ASK_MATCH_RATE_LIMIT_WINDOW_MS,
+          enabled: config.REDIS_ENABLED,
+          logger,
+        })
+      : null);
+
   const chatService =
     overrides.chatService ??
     createChatService({
@@ -46,7 +59,15 @@ export function createServer(config, overrides = {}) {
       moderationService,
     });
 
-  const app = createApp(config, logger, { chatService });
+  const askMatchService =
+    overrides.askMatchService ??
+    createAskMatchService({
+      provider: aiProvider,
+      rateLimiter: askMatchRateLimiter,
+      logger,
+    });
+
+  const app = createApp(config, logger, { chatService, askMatchService });
   const httpServer = http.createServer(app);
 
   const wsManager = attachWebSocketServer(httpServer, {
@@ -62,6 +83,9 @@ export function createServer(config, overrides = {}) {
 
   const start = async () => {
     await rateLimiter.connect();
+    if (askMatchRateLimiter) {
+      await askMatchRateLimiter.connect();
+    }
     await wsManager.start();
     return new Promise((resolve, reject) => {
       httpServer.once('error', reject);
@@ -87,6 +111,9 @@ export function createServer(config, overrides = {}) {
     try {
       await wsManager.close();
       await rateLimiter.close();
+      if (askMatchRateLimiter) {
+        await askMatchRateLimiter.close();
+      }
       await new Promise((resolve, reject) => {
         httpServer.close((err) => {
           if (err) return reject(err);

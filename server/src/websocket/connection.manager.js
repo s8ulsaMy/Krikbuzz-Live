@@ -15,6 +15,7 @@ export function createConnectionManager({
       matchId,
       lastSentSeq: since,
       lastSentChatSeq: lastChatSeq,
+      lastSentCommentarySeq: since,
       connectedAt: Date.now(),
     };
     ws.matchId = matchId;

@@ -84,6 +84,19 @@ const envSchema = z.object({
   AI_MAX_CONCURRENCY: z.coerce.number().int().min(1).max(100).default(10),
   CHAT_RATE_LIMIT_MAX: z.coerce.number().int().min(1).max(100).default(5),
   CHAT_RATE_LIMIT_WINDOW_MS: z.coerce.number().int().min(100).max(600000).default(10000),
+  AI_COMMENTARY_ENABLED: z
+    .string()
+    .optional()
+    .default('true')
+    .transform((val) => val.toLowerCase() !== 'false'),
+  AI_COMMENTARY_CONCURRENCY: z.coerce.number().int().min(1).max(20).default(2),
+  AI_COMMENTARY_POLL_MS: z.coerce.number().int().min(50).max(60000).default(500),
+  AI_COMMENTARY_MAX_ATTEMPTS: z.coerce.number().int().min(1).max(50).default(8),
+  AI_COMMENTARY_RETRY_BASE_MS: z.coerce.number().int().min(50).max(60000).default(2000),
+  AI_COMMENTARY_MAX_DELAY_MS: z.coerce.number().int().min(100).max(300000).default(60000),
+  AI_COMMENTARY_MAX_RPM: z.coerce.number().int().min(1).max(600).default(30),
+  ASK_MATCH_RATE_LIMIT_MAX: z.coerce.number().int().min(1).max(500).default(20),
+  ASK_MATCH_RATE_LIMIT_WINDOW_MS: z.coerce.number().int().min(100).max(600000).default(60000),
 });
 
 export function parseEnv(rawEnv = process.env) {

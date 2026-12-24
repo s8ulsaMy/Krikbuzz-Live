@@ -16,6 +16,17 @@ export function buildNotificationEnvelope(event) {
     };
   }
 
+  if (event.eventType === 'commentary.generated') {
+    return {
+      type: event.eventType,
+      matchId: event.aggregateId,
+      seq: event.aggregateSeq ?? event.payload?.ballSeq ?? null,
+      ballId: event.payload?.ballId ?? null,
+      commentaryId: event.payload?.commentaryId ?? null,
+      eventKey: event.eventKey,
+    };
+  }
+
   return {
     type: event.eventType,
     matchId: event.aggregateId,

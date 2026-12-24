@@ -46,8 +46,10 @@ krikbuzz-live/
 - `npm run dev:client` — Start Vite frontend dev server
 - `npm run dev:simulator` — Start simulator worker with file watch
 - `npm run dev:outbox` — Start outbox dispatcher worker with file watch
+- `npm run dev:ai` — Start AI commentary worker with file watch
 - `npm run simulator` — Run simulator worker (production mode)
 - `npm run outbox` — Run outbox dispatcher worker (production mode)
+- `npm run worker:ai` — Run AI commentary worker (production mode)
 - `npm run infra:up` — Start PostgreSQL 17 and Redis 7 containers
 - `npm run infra:down` — Stop infrastructure containers without deleting volumes
 - `npm run test:outbox` — Run outbox reliability & Redis recovery tests
@@ -56,6 +58,8 @@ krikbuzz-live/
 - `npm run test:predictions` — Run over prediction, locking, scoring & leaderboard tests
 - `npm run test:chat` — Run chat moderation, Redis Lua rate-limit & realtime chat tests
 - `npm run test:chat:live` — Run live Gemini API moderation test (requires `GEMINI_API_KEY`)
+- `npm run test:ai` — Run AI commentary & Ask the Match unit/integration tests
+- `npm run test:ai:live` — Run live Gemini commentary & Ask the Match integration tests
 - `npm run build` — Build frontend for production
 - `npm run test` — Run Phase 1 HTTP & WebSocket unit tests
 - `npm run test:cricket` — Run pure cricket engine unit tests
@@ -123,3 +127,10 @@ See [docs/CHAT_ARCHITECTURE.md](docs/CHAT_ARCHITECTURE.md) for the Redis Lua rat
 
 - `POST /api/matches/:id/chat` — Authenticated endpoint (`{ text }`), rate-limited (`5` per `10s` per user) and moderated by Gemini (`422` if blocked, `503` fail-closed if AI/Redis unavailable)
 - `GET /api/matches/:id/chat?cursor=<seq>&limit=50` — Public paginated chat history in chronological order
+
+## AI Match Intelligence (Commentary & Ask the Match)
+
+See [docs/AI_ARCHITECTURE.md](docs/AI_ARCHITECTURE.md) and [AI_USAGE.md](AI_USAGE.md).
+
+- `GET /api/matches/:id/commentary?since=0` — Ball-by-ball AI commentary status & text ordered by `seq ASC`
+- `POST /api/matches/:id/ask` — Grounded match Q&A (`{ "question": "..." }` → `{ "answer": "..." }`) backed by PostgreSQL facts
