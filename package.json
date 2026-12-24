@@ -28,6 +28,8 @@
     "test:websocket": "npm --workspace=server run test:websocket",
     "test:realtime": "npm --workspace=server run test:realtime",
     "test:predictions": "npm --workspace=server run test:predictions",
+    "test:chat": "npm --workspace=server run test:chat",
+    "test:chat:live": "npm --workspace=server run test:chat:live",
     "test:smoke": "node scripts/phase1-smoke.mjs",
     "admin:create": "npm --workspace=server run admin:create",
     "infra:up": "docker compose up -d postgres redis",

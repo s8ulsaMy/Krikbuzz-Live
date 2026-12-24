@@ -74,6 +74,7 @@ export function attachWebSocketHub(
     }
 
     const { matchId, since } = validation.data;
+    let initialChatSeq = 0;
 
     if (hasDatabase) {
       try {
@@ -91,6 +92,7 @@ export function attachWebSocketHub(
           );
           return;
         }
+        initialChatSeq = match.lastChatSeq ?? 0;
       } catch (err) {
         logger?.error('WebSocket upgrade match lookup failed', { matchId, message: err.message });
         rejectUpgrade(socket, 503, 'Service Unavailable', 'Database unavailable during handshake');
@@ -99,7 +101,7 @@ export function attachWebSocketHub(
     }
 
     wss.handleUpgrade(request, socket, head, (ws) => {
-      wss.emit('connection', ws, request, validation.data);
+      wss.emit('connection', ws, request, { ...validation.data, lastChatSeq: initialChatSeq });
     });
   };
 

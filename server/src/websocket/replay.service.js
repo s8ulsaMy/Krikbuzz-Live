@@ -8,6 +8,7 @@ export async function getMatchHighWaterMark(matchId) {
     select: {
       id: true,
       lastBallSeq: true,
+      lastChatSeq: true,
       status: true,
     },
   });

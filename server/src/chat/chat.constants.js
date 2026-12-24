@@ -1,0 +1,3 @@
+export const MAX_CHAT_TEXT_LENGTH = 500;
+export const DEFAULT_CHAT_HISTORY_LIMIT = 50;
+export const MAX_CHAT_HISTORY_LIMIT = 100;

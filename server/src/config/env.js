@@ -73,6 +73,17 @@ const envSchema = z.object({
   OUTBOX_MAX_ATTEMPTS: z.coerce.number().int().min(1).max(100).default(10),
   OUTBOX_LOCK_KEY: z.coerce.number().int().default(73849202),
   WS_MAX_BUFFERED_BYTES: z.coerce.number().int().min(1024).default(1048576),
+  GEMINI_API_KEY: z.string().trim().optional(),
+  GEMINI_MODEL: z.string().trim().min(1).default('gemini-helium'),
+  AI_MODERATION_ENABLED: z
+    .string()
+    .optional()
+    .default('true')
+    .transform((val) => val.toLowerCase() !== 'false'),
+  AI_REQUEST_TIMEOUT_MS: z.coerce.number().int().min(500).max(60000).default(5000),
+  AI_MAX_CONCURRENCY: z.coerce.number().int().min(1).max(100).default(10),
+  CHAT_RATE_LIMIT_MAX: z.coerce.number().int().min(1).max(100).default(5),
+  CHAT_RATE_LIMIT_WINDOW_MS: z.coerce.number().int().min(100).max(600000).default(10000),
 });
 
 export function parseEnv(rawEnv = process.env) {

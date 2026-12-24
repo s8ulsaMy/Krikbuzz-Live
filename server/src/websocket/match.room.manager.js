@@ -33,6 +33,10 @@ export function createMatchRoomManager({
           });
           return;
         }
+        if (notification?.type === 'chat.created') {
+          room.notifyChat();
+          return;
+        }
         room.notify();
       });
       unsubscribers.set(matchId, unsub);

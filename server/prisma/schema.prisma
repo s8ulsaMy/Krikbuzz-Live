@@ -138,6 +138,7 @@ model Match {
   status         MatchStatus   @default(SCHEDULED)
   currentInnings Int           @default(1)
   lastBallSeq    Int           @default(0)
+  lastChatSeq    Int           @default(0)
   createdAt      DateTime      @default(now())
   updatedAt      DateTime      @updatedAt
   homeTeam       Team          @relation("HomeTeam", fields: [homeTeamId], references: [id], onDelete: Restrict)
@@ -262,11 +263,14 @@ model ChatMessage {
   id        String   @id @default(cuid())
   matchId   String
   userId    String
+  seq       Int
   text      String
   createdAt DateTime @default(now())
   match     Match    @relation(fields: [matchId], references: [id], onDelete: Restrict)
   user      User     @relation(fields: [userId], references: [id], onDelete: Restrict)
 
+  @@unique([matchId, seq])
+  @@index([matchId, seq])
   @@index([matchId, createdAt])
 }
 

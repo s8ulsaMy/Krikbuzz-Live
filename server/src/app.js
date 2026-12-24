@@ -1,13 +1,13 @@
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
-import apiRoutes from './routes/index.js';
+import { createApiRoutes } from './routes/index.js';
 import { createRequestLogger } from './middleware/requestLogger.js';
 import { notFoundHandler } from './middleware/notFound.js';
 import { createErrorHandler } from './middleware/errorHandler.js';
 import { createLogger } from './utils/logger.js';
 
-export function createApp(config, logger = createLogger(config.LOG_LEVEL)) {
+export function createApp(config, logger = createLogger(config.LOG_LEVEL), deps = {}) {
   const app = express();
 
   app.disable('x-powered-by');
@@ -33,7 +33,7 @@ export function createApp(config, logger = createLogger(config.LOG_LEVEL)) {
     app.use(createRequestLogger(logger));
   }
 
-  app.use('/api', apiRoutes);
+  app.use('/api', createApiRoutes(deps));
 
   app.use(notFoundHandler);
   app.use(createErrorHandler(logger, config.NODE_ENV === 'production'));

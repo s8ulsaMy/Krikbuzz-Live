@@ -20,6 +20,8 @@
     "test:websocket": "node --test tests/integration/websocket.test.js tests/integration/websocket-replay.test.js",
     "test:realtime": "node --test tests/integration/redis-fanout.test.js",
     "test:predictions": "node --test tests/unit/prediction-engine.test.js tests/integration/predictions.test.js tests/integration/prediction-locking.test.js tests/integration/leaderboard.test.js",
+    "test:chat": "node --test tests/unit/chat-moderation.test.js tests/unit/chat-rate-limit.test.js tests/integration/chat-rate-limit.test.js tests/integration/chat.test.js tests/integration/chat-realtime.test.js",
+    "test:chat:live": "node --test tests/integration/chat-moderation-live.test.js",
     "admin:create": "node ../scripts/create-admin.mjs",
     "db:generate": "prisma generate",
     "db:validate": "prisma validate",
@@ -30,6 +32,7 @@
     "db:verify": "node ../scripts/phase2-smoke.mjs"
   },
   "dependencies": {
+    "@google/genai": "3.12.0",
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
     "bcryptjs": "3.0.3",

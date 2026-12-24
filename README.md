@@ -54,6 +54,8 @@ krikbuzz-live/
 - `npm run test:websocket` — Run WebSocket contract, replay & race tests
 - `npm run test:realtime` — Run multi-instance Redis fan-out & 50-client benchmark
 - `npm run test:predictions` — Run over prediction, locking, scoring & leaderboard tests
+- `npm run test:chat` — Run chat moderation, Redis Lua rate-limit & realtime chat tests
+- `npm run test:chat:live` — Run live Gemini API moderation test (requires `GEMINI_API_KEY`)
 - `npm run build` — Build frontend for production
 - `npm run test` — Run Phase 1 HTTP & WebSocket unit tests
 - `npm run test:cricket` — Run pure cricket engine unit tests
@@ -114,3 +116,10 @@ See [docs/PREDICTIONS.md](docs/PREDICTIONS.md) for atomic locking, bucket scorin
 
 - `POST /api/matches/:id/predictions` — `FAN`-only endpoint to predict runs (`"0-5"`, `"6-10"`, `"11+"`) for an `OPEN` over
 - `GET /api/matches/:id/leaderboard` — Public live leaderboard aggregated from `SCORED` predictions
+
+## Realtime Fan Chat & Gemini AI Moderation
+
+See [docs/CHAT_ARCHITECTURE.md](docs/CHAT_ARCHITECTURE.md) for the Redis Lua rate limiter, Gemini structured moderation, and chat outbox design.
+
+- `POST /api/matches/:id/chat` — Authenticated endpoint (`{ text }`), rate-limited (`5` per `10s` per user) and moderated by Gemini (`422` if blocked, `503` fail-closed if AI/Redis unavailable)
+- `GET /api/matches/:id/chat?cursor=<seq>&limit=50` — Public paginated chat history in chronological order

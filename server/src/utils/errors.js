@@ -35,3 +35,23 @@ export class NotFoundError extends AppError {
     super(message, 404, 'Not Found');
   }
 }
+
+export class UnprocessableEntityError extends AppError {
+  constructor(message = 'Unprocessable Entity', code = 'CONTENT_REJECTED') {
+    super(message, 422, 'Unprocessable Entity');
+    this.errorCode = code;
+  }
+}
+
+export class TooManyRequestsError extends AppError {
+  constructor(message = 'Too Many Requests', retryAfterSeconds = 1) {
+    super(message, 429, 'Too Many Requests');
+    this.retryAfterSeconds = retryAfterSeconds;
+  }
+}
+
+export class ServiceUnavailableError extends AppError {
+  constructor(message = 'Service Unavailable') {
+    super(message, 503, 'Service Unavailable');
+  }
+}

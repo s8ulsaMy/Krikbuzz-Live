@@ -25,6 +25,25 @@ export function createErrorHandler(logger, isProduction = false) {
       message: isPrismaError ? `Database error (${err.code})` : err.message,
     });
 
+    if (err?.retryAfterSeconds !== undefined) {
+      res.set('Retry-After', String(err.retryAfterSeconds));
+    }
+
+    if (err?.errorCode && statusCode === 422) {
+      logger.warn('Request rejected by policy', {
+        method: req.method,
+        path: req.originalUrl,
+        statusCode,
+        code: err.errorCode,
+      });
+      return res.status(422).json({
+        error: {
+          code: err.errorCode,
+          message,
+        },
+      });
+    }
+
     return res.status(statusCode).json({
       error: statusCode >= 500 ? 'Internal Server Error' : err.name || 'Request Error',
       message,

@@ -9,11 +9,12 @@ export function createConnectionManager({
   const clients = new Set();
   let backpressureClosures = 0;
 
-  const register = (ws, { matchId, since }) => {
+  const register = (ws, { matchId, since, lastChatSeq = 0 }) => {
     const conn = {
       ws,
       matchId,
       lastSentSeq: since,
+      lastSentChatSeq: lastChatSeq,
       connectedAt: Date.now(),
     };
     ws.matchId = matchId;

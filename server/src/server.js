@@ -3,10 +3,50 @@ import { createApp } from './app.js';
 import { createLogger } from './utils/logger.js';
 import { attachWebSocketServer } from './websocket/wsServer.js';
 import { disconnectDatabase } from './config/prisma.js';
+import { createChatRateLimiter } from './rate-limit/chat-rate-limit.js';
+import { createGeminiProvider } from './ai/gemini.provider.js';
+import { createModerationService } from './ai/moderation.service.js';
+import { createChatService } from './chat/chat.service.js';
 
-export function createServer(config) {
+export function createServer(config, overrides = {}) {
   const logger = createLogger(config.LOG_LEVEL);
-  const app = createApp(config, logger);
+
+  const rateLimiter =
+    overrides.rateLimiter ??
+    createChatRateLimiter({
+      redisUrl: config.REDIS_URL,
+      maxRequests: config.CHAT_RATE_LIMIT_MAX,
+      windowMs: config.CHAT_RATE_LIMIT_WINDOW_MS,
+      enabled: config.REDIS_ENABLED,
+      logger,
+    });
+
+  const aiProvider =
+    overrides.aiProvider ??
+    createGeminiProvider({
+      apiKey: config.GEMINI_API_KEY,
+      model: config.GEMINI_MODEL,
+      timeoutMs: config.AI_REQUEST_TIMEOUT_MS,
+      maxConcurrency: config.AI_MAX_CONCURRENCY,
+      logger,
+    });
+
+  const moderationService =
+    overrides.moderationService ??
+    createModerationService({
+      provider: aiProvider,
+      enabled: config.AI_MODERATION_ENABLED,
+      logger,
+    });
+
+  const chatService =
+    overrides.chatService ??
+    createChatService({
+      rateLimiter,
+      moderationService,
+    });
+
+  const app = createApp(config, logger, { chatService });
   const httpServer = http.createServer(app);
 
   const wsManager = attachWebSocketServer(httpServer, {
@@ -21,6 +61,7 @@ export function createServer(config) {
   let isShuttingDown = false;
 
   const start = async () => {
+    await rateLimiter.connect();
     await wsManager.start();
     return new Promise((resolve, reject) => {
       httpServer.once('error', reject);
@@ -45,6 +86,7 @@ export function createServer(config) {
 
     try {
       await wsManager.close();
+      await rateLimiter.close();
       await new Promise((resolve, reject) => {
         httpServer.close((err) => {
           if (err) return reject(err);
@@ -63,6 +105,8 @@ export function createServer(config) {
     app,
     httpServer,
     wsManager,
+    rateLimiter,
+    chatService,
     logger,
     start,
     shutdown,
