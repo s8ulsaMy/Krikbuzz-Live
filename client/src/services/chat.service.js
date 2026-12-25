@@ -1,4 +1,4 @@
-import { ApiError, apiRequest } from './apiClient.js';
+import { ApiError, apiRequest, getApiBaseUrl } from './apiClient.js';
 
 export function fetchChatHistory(matchId, { cursor = null, limit = 50 } = {}) {
   const params = new URLSearchParams({ limit: String(limit) });
@@ -9,7 +9,7 @@ export function fetchChatHistory(matchId, { cursor = null, limit = 50 } = {}) {
 }
 
 export async function sendChatMessage(matchId, { text, token }) {
-  const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
+  const API_BASE_URL = getApiBaseUrl();
   const response = await fetch(`${API_BASE_URL}/api/matches/${encodeURIComponent(matchId)}/chat`, {
     method: 'POST',
     headers: {

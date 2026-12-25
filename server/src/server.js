@@ -2,7 +2,7 @@ import http from 'node:http';
 import { createApp } from './app.js';
 import { createLogger } from './utils/logger.js';
 import { attachWebSocketServer } from './websocket/wsServer.js';
-import { disconnectDatabase } from './config/prisma.js';
+import { checkDatabaseHealth, disconnectDatabase } from './config/prisma.js';
 import { createChatRateLimiter } from './rate-limit/chat-rate-limit.js';
 import { createGeminiProvider } from './ai/gemini.provider.js';
 import { createModerationService } from './ai/moderation.service.js';
@@ -67,7 +67,25 @@ export function createServer(config, overrides = {}) {
       logger,
     });
 
-  const app = createApp(config, logger, { chatService, askMatchService });
+  const checkReadiness =
+    overrides.checkReadiness ??
+    (async () => {
+      const db = await checkDatabaseHealth();
+      let redis = { status: 'disabled' };
+      if (config.REDIS_ENABLED) {
+        redis = await rateLimiter.checkHealth();
+      }
+      const ready = db.status === 'ok' && (!config.REDIS_ENABLED || redis.status === 'ok');
+      return {
+        ready,
+        checks: {
+          database: db.status,
+          redis: redis.status,
+        },
+      };
+    });
+
+  const app = createApp(config, logger, { chatService, askMatchService, checkReadiness });
   const httpServer = http.createServer(app);
 
   const wsManager = attachWebSocketServer(httpServer, {

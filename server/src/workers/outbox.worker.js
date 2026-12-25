@@ -12,7 +12,7 @@ export async function startOutboxWorker({
   pollIntervalMs = env.OUTBOX_POLL_INTERVAL_MS,
   maxAttempts = env.OUTBOX_MAX_ATTEMPTS,
   lockKey = env.OUTBOX_LOCK_KEY,
-  connectionString = env.DATABASE_URL,
+  connectionString = env.WORKER_DATABASE_URL || env.DIRECT_URL || env.DATABASE_URL,
   disconnectOnStop = true,
   logger = createLogger(env.LOG_LEVEL),
 } = {}) {

@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createManagedRedisClient } from '../config/redis.js';
+import { checkRedisHealth, createManagedRedisClient } from '../config/redis.js';
 import { ServiceUnavailableError, TooManyRequestsError } from '../utils/errors.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -82,6 +82,7 @@ export function createChatRateLimiter({
   return {
     connect,
     checkAndConsume,
+    checkHealth: () => checkRedisHealth(client),
     close,
   };
 }

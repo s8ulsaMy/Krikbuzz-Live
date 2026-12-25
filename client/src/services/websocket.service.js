@@ -17,7 +17,9 @@ export function buildWebSocketUrl({ matchId, since = 0, wsPath = '/ws', baseUrl 
   });
 
   if (baseUrl) {
-    return `${baseUrl.replace(/\/$/, '')}${wsPath}?${params.toString()}`;
+    const cleanBase = baseUrl.replace(/\/$/, '');
+    const pathPart = cleanBase.endsWith(wsPath) ? '' : wsPath;
+    return `${cleanBase}${pathPart}?${params.toString()}`;
   }
 
   if (typeof window !== 'undefined' && window.location) {

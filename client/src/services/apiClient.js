@@ -1,4 +1,12 @@
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
+const API_BASE_URL = (
+  import.meta.env.VITE_API_URL ||
+  import.meta.env.VITE_API_BASE_URL ||
+  ''
+).replace(/\/$/, '');
+
+export function getApiBaseUrl() {
+  return API_BASE_URL;
+}
 
 let unauthorizedHandler = null;
 

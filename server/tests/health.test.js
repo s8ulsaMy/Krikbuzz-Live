@@ -1,6 +1,7 @@
 import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseEnv } from '../src/config/env.js';
+import { disconnectDatabase } from '../src/config/prisma.js';
 import { createServer } from '../src/server.js';
 
 describe('Health endpoint', () => {
@@ -22,6 +23,7 @@ describe('Health endpoint', () => {
 
   after(async () => {
     await serverInstance.shutdown('test');
+    await disconnectDatabase();
   });
 
   it('GET /api/health returns exact { status: "ok" }', async () => {
@@ -29,6 +31,14 @@ describe('Health endpoint', () => {
     assert.equal(response.status, 200);
     const body = await response.json();
     assert.deepEqual(body, { status: 'ok' });
+  });
+
+  it('GET /api/ready returns 200 when database and redis are healthy', async () => {
+    const response = await fetch(`${baseUrl}/api/ready`);
+    assert.equal(response.status, 200);
+    const body = await response.json();
+    assert.equal(body.status, 'ready');
+    assert.equal(body.checks.database, 'ok');
   });
 
   it('unknown route returns 404 JSON', async () => {

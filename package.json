@@ -38,6 +38,7 @@
     "test:ai:live": "npm --workspace=server run test:ai:live",
     "test:frontend": "npm --workspace=client test",
     "test:smoke": "node scripts/phase1-smoke.mjs",
+    "preflight": "node scripts/deployment-preflight.mjs",
     "admin:create": "npm --workspace=server run admin:create",
     "infra:up": "docker compose up -d postgres redis",
     "infra:down": "docker compose stop postgres redis",

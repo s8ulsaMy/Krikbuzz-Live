@@ -25,6 +25,7 @@ export function useMatchSocket(matchId, { onBall, enabled = true } = {}) {
     const client = createMatchWebSocketClient({
       matchId,
       wsPath: import.meta.env.VITE_WS_PATH || '/ws',
+      baseUrl: import.meta.env.VITE_WS_URL || null,
       fetchBallsSince: defaultFetchBallsSince,
       onStateChange: setConnectionState,
       onBall: (ball) => {

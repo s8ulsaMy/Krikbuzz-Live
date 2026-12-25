@@ -112,6 +112,7 @@ export function MatchRealtimeProvider({ matchId, children }) {
     const client = createMatchWebSocketClient({
       matchId,
       wsPath: import.meta.env.VITE_WS_PATH || '/ws',
+      baseUrl: import.meta.env.VITE_WS_URL || null,
       fetchBallsSince: async (id, since) => {
         const res = await fetchBallsSince(id, since);
         return res?.balls ?? [];

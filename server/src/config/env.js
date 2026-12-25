@@ -41,6 +41,7 @@ const envSchema = z.object({
   WS_HEARTBEAT_INTERVAL_MS: z.coerce.number().int().min(1000).default(30000),
   DATABASE_URL: z.string().trim().optional(),
   DIRECT_URL: z.string().trim().optional(),
+  WORKER_DATABASE_URL: z.string().trim().optional(),
   DB_POOL_MAX: z.coerce.number().int().min(1).max(100).default(10),
   DB_IDLE_TIMEOUT_MS: z.coerce.number().int().min(1000).default(30000),
   DB_CONNECTION_TIMEOUT_MS: z.coerce.number().int().min(500).default(5000),

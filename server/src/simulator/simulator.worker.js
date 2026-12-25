@@ -9,7 +9,7 @@ export async function startSimulatorWorker({
   matchId = env.SIMULATOR_MATCH_ID,
   intervalMs = env.SIMULATOR_INTERVAL_MS,
   lockId = DEFAULT_SIMULATOR_LOCK_ID,
-  connectionString = env.DATABASE_URL,
+  connectionString = env.WORKER_DATABASE_URL || env.DIRECT_URL || env.DATABASE_URL,
   enabled = env.SIMULATOR_ENABLED,
   disconnectOnStop = true,
   logger = createLogger(env.LOG_LEVEL),
