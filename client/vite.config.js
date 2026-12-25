@@ -6,6 +6,12 @@ const frontendPort = Number(process.env.VITE_PORT) || 5173;
 
 export default defineConfig({
   plugins: [react()],
+  test: {
+    environment: 'jsdom',
+    setupFiles: './src/tests/setup.js',
+    globals: true,
+    css: false,
+  },
   server: {
     host: '127.0.0.1',
     port: frontendPort,

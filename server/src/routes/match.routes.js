@@ -3,6 +3,7 @@ import {
   getMatchBallsController,
   getMatchCommentaryController,
   getMatchesController,
+  getMatchScorecardController,
   simulateMatchController,
 } from '../controllers/match.controller.js';
 import {
@@ -18,6 +19,7 @@ export function createMatchRoutes({ chatService, askMatchService } = {}) {
   const router = Router();
 
   router.get('/', getMatchesController);
+  router.get('/:id/scorecard', getMatchScorecardController);
   router.get('/:id/balls', getMatchBallsController);
   router.get('/:id/commentary', getMatchCommentaryController);
   router.get('/:id/leaderboard', getLeaderboardController);

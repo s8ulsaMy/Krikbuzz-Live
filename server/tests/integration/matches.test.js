@@ -202,4 +202,19 @@ describe('Matches, Balls & Admin Simulation APIs', () => {
     });
     assert.equal(badAction.status, 400);
   });
+
+  it('GET /api/matches/:id/scorecard returns detailed innings, batting, bowling, and 404 on unknown match', async () => {
+    const res = await fetch(`${baseUrl}/api/matches/${matchId}/scorecard`);
+    assert.equal(res.status, 200);
+    const data = await res.json();
+    assert.equal(data.match.id, matchId);
+    assert.equal(data.innings.length, 1);
+    assert.ok(Array.isArray(data.innings[0].batting));
+    assert.ok(Array.isArray(data.innings[0].bowling));
+    assert.ok(Array.isArray(data.innings[0].didNotBat));
+    assert.ok(data.innings[0].batting.length >= 1);
+
+    const missing = await fetch(`${baseUrl}/api/matches/nonexistent-match-xyz/scorecard`);
+    assert.equal(missing.status, 404);
+  });
 });

@@ -60,6 +60,7 @@ krikbuzz-live/
 - `npm run test:chat:live` — Run live Gemini API moderation test (requires `GEMINI_API_KEY`)
 - `npm run test:ai` — Run AI commentary & Ask the Match unit/integration tests
 - `npm run test:ai:live` — Run live Gemini commentary & Ask the Match integration tests
+- `npm run test:frontend` — Run React frontend unit & component tests (Vitest + RTL)
 - `npm run build` — Build frontend for production
 - `npm run test` — Run Phase 1 HTTP & WebSocket unit tests
 - `npm run test:cricket` — Run pure cricket engine unit tests

@@ -36,6 +36,7 @@
     "test:ask": "npm --workspace=server run test:ask",
     "test:ai": "npm --workspace=server run test:ai",
     "test:ai:live": "npm --workspace=server run test:ai:live",
+    "test:frontend": "npm --workspace=client test",
     "test:smoke": "node scripts/phase1-smoke.mjs",
     "admin:create": "npm --workspace=server run admin:create",
     "infra:up": "docker compose up -d postgres redis",

@@ -1,6 +1,7 @@
 import {
   controlMatchSimulation,
   getMatchBallsSince,
+  getMatchScorecard,
   listMatches,
 } from '../services/match.service.js';
 import { getCommentaryHistorySince } from '../ai/commentary/commentary.repository.js';
@@ -64,6 +65,15 @@ export async function getMatchCommentaryController(req, res, next) {
 
     const commentary = await getCommentaryHistorySince(req.params.id, parsed.data.since);
     return res.status(200).json({ commentary });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+export async function getMatchScorecardController(req, res, next) {
+  try {
+    const scorecard = await getMatchScorecard(req.params.id);
+    return res.status(200).json(scorecard);
   } catch (err) {
     return next(err);
   }

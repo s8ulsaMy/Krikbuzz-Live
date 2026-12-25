@@ -42,6 +42,7 @@ export function isValidBallMessage(msg) {
 export function createMatchWebSocketClient({
   matchId,
   onBall,
+  onEvent,
   onStateChange,
   fetchBallsSince,
   wsPath = '/ws',
@@ -144,6 +145,13 @@ export function createMatchWebSocketClient({
     try {
       parsed = JSON.parse(rawData);
     } catch {
+      return;
+    }
+
+    if (parsed && typeof parsed === 'object' && parsed.type && parsed.type !== 'ball') {
+      if (!parsed.matchId || parsed.matchId === matchId) {
+        onEvent?.(parsed);
+      }
       return;
     }
 
