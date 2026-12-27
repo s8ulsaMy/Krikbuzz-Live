@@ -1,6 +1,7 @@
 export function createDeadlineScheduler({
   intervalMs = 2000,
   maxAllowedGapMs = 3000,
+  safetyMarginMs = 200,
   onTick,
   logger,
 }) {
@@ -9,6 +10,12 @@ export function createDeadlineScheduler({
   let inFlightPromise = null;
   let lastCommittedAt = null;
   const commitIntervalsMs = [];
+
+  // Apply a controlled safety margin for >=1s intervals so OS timer jitter and
+  // transaction duration do not push commit-to-commit gaps past maxAllowedGapMs.
+  const effectiveMarginMs =
+    intervalMs >= 1000 ? Math.min(Math.max(0, safetyMarginMs), Math.floor(intervalMs * 0.2)) : 0;
+  const targetIntervalMs = Math.max(100, intervalMs - effectiveMarginMs);
 
   const scheduleNext = (delayMs) => {
     if (stopped) return;
@@ -20,11 +27,13 @@ export function createDeadlineScheduler({
     if (stopped || inFlightPromise) return;
 
     const tickStart = Date.now();
+    let anchorAt = tickStart;
     inFlightPromise = (async () => {
       try {
         const result = await onTick();
         if (result?.committed) {
           const committedAt = Date.now();
+          anchorAt = committedAt;
           if (lastCommittedAt !== null) {
             const gapMs = committedAt - lastCommittedAt;
             commitIntervalsMs.push(gapMs);
@@ -42,8 +51,8 @@ export function createDeadlineScheduler({
       } finally {
         inFlightPromise = null;
         if (!stopped) {
-          const elapsed = Date.now() - tickStart;
-          const remaining = Math.max(0, intervalMs - elapsed);
+          const elapsed = Date.now() - anchorAt;
+          const remaining = Math.max(0, targetIntervalMs - elapsed);
           scheduleNext(remaining);
         }
       }

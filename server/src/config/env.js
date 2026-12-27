@@ -5,7 +5,11 @@ import { z } from 'zod';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const rootEnvPath = path.resolve(__dirname, '../../../.env');
+const repoRoot = path.resolve(__dirname, '../../..');
+const requestedEnvFile = process.env.ENV_FILE?.trim();
+const rootEnvPath = requestedEnvFile
+  ? path.resolve(repoRoot, requestedEnvFile)
+  : path.join(repoRoot, '.env');
 
 dotenv.config({ path: rootEnvPath });
 
@@ -36,6 +40,14 @@ const envSchema = z.object({
   PORT: z.coerce.number().int().min(0).max(65535).default(4000),
   HOST: z.string().trim().min(1).default('0.0.0.0'),
   CORS_ORIGIN: z.string().trim().default('http://localhost:5173,http://127.0.0.1:5173'),
+  SERVE_CLIENT_DIST: z
+    .string()
+    .optional()
+    .transform((val) => (val === undefined ? undefined : val.toLowerCase() === 'true')),
+  ALLOW_SAME_ORIGIN_CORS: z
+    .string()
+    .optional()
+    .transform((val) => (val === undefined ? undefined : val.toLowerCase() === 'true')),
   LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error']).default('info'),
   JSON_BODY_LIMIT: z.string().trim().min(1).default('100kb'),
   WS_HEARTBEAT_INTERVAL_MS: z.coerce.number().int().min(1000).default(30000),
@@ -76,6 +88,13 @@ const envSchema = z.object({
   WS_MAX_BUFFERED_BYTES: z.coerce.number().int().min(1024).default(1048576),
   GEMINI_API_KEY: z.string().trim().optional(),
   GEMINI_MODEL: z.string().trim().min(1).default('gemini-helium'),
+  AI_PROVIDER: z.enum(['gemini', 'ollama']).default('gemini'),
+  OLLAMA_BASE_URL: z.string().trim().url().default('http://127.0.0.1:11434'),
+  OLLAMA_MODEL: z.string().trim().min(1).default('qwen2.5:3b-instruct-q4_K_M'),
+  OLLAMA_TIMEOUT_MS: z.coerce.number().int().min(500).max(60000).default(15000),
+  OLLAMA_MAX_CONCURRENCY: z.coerce.number().int().min(1).max(10).default(1),
+  OLLAMA_NUM_CTX: z.coerce.number().int().min(256).max(8192).default(1024),
+  OLLAMA_KEEP_ALIVE: z.string().trim().min(1).default('30m'),
   AI_MODERATION_ENABLED: z
     .string()
     .optional()
@@ -135,6 +154,8 @@ export function parseEnv(rawEnv = process.env) {
   return {
     ...data,
     corsOrigins,
+    serveClientDist: data.SERVE_CLIENT_DIST ?? data.NODE_ENV === 'production',
+    allowSameOriginCors: data.ALLOW_SAME_ORIGIN_CORS ?? data.NODE_ENV === 'production',
   };
 }
 

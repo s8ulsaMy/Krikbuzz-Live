@@ -41,6 +41,7 @@ export async function startSimulatorWorker({
   const scheduler = createDeadlineScheduler({
     intervalMs,
     maxAllowedGapMs: 3000,
+    safetyMarginMs: 200,
     logger,
     onTick: () => runSimulatorTick({ matchId, logger, rng }),
   });

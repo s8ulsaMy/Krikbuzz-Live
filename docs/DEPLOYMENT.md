@@ -1,5 +1,8 @@
 # Krikbuzz Live — Production Deployment Guide
 
+> [!NOTE]
+> **Current Evaluation Deployment**: For zero-cost public demonstration, Krikbuzz Live is currently self-hosted on Apple M1 using `npm run build && npm run selfhost` (local Docker PostgreSQL 17, Redis 7, local Ollama `qwen2.5:3b-instruct-q4_K_M`, and an ephemeral `cloudflared` Quick Tunnel). It is **not** currently deployed to Render or Vercel; the Render/Vercel blueprint below documents the target multi-service cloud architecture.
+
 ## Production Architecture
 
 ```mermaid

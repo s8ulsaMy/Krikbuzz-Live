@@ -28,9 +28,57 @@ export function createMatchRoom({
   let commentaryDirty = false;
   let commentaryDrainPromise = null;
 
+  const replayClient = async (conn) => {
+    conn.replaying = true;
+    try {
+      while (members.has(conn)) {
+        const matchState = await getMatchHighWaterMark(matchId);
+        if (!matchState || matchState.lastBallSeq <= conn.lastSentSeq) {
+          break;
+        }
+        const highWaterMark = matchState.lastBallSeq;
+        while (conn.lastSentSeq < highWaterMark && members.has(conn)) {
+          const batch = await fetchBallsBatch({
+            matchId,
+            afterSeq: conn.lastSentSeq,
+            maxSeq: highWaterMark,
+            batchSize,
+          });
+          if (batch.length === 0) {
+            break;
+          }
+          replayBatches += 1;
+          for (const ball of batch) {
+            if (!members.has(conn)) break;
+            if (conn.lastSentSeq < ball.seq) {
+              const serialized = JSON.stringify(formatBallWsEvent(ball));
+              const sent = connectionManager.sendSerialized(conn, serialized);
+              if (sent) {
+                conn.lastSentSeq = ball.seq;
+              } else {
+                members.delete(conn);
+                break;
+              }
+            }
+          }
+        }
+      }
+    } catch (err) {
+      logger?.error('Error replaying client history', {
+        matchId,
+        message: err.message,
+      });
+    } finally {
+      conn.replaying = false;
+      if (members.has(conn)) {
+        notify();
+      }
+    }
+  };
+
   const addClient = (conn) => {
     members.add(conn);
-    notify();
+    void replayClient(conn);
   };
 
   const removeClient = (conn) => {
@@ -53,7 +101,7 @@ export function createMatchRoom({
 
         let minLastSentSeq = Infinity;
         for (const conn of members) {
-          if (conn.lastSentSeq < minLastSentSeq) {
+          if (!conn.replaying && conn.lastSentSeq < minLastSentSeq) {
             minLastSentSeq = conn.lastSentSeq;
           }
         }
@@ -84,17 +132,29 @@ export function createMatchRoom({
           replayBatches += 1;
 
           for (const ball of batch) {
+            const sendStartMs = Date.now();
             const serialized = JSON.stringify(formatBallWsEvent(ball));
+            let sentCount = 0;
             for (const conn of members) {
               if (conn.lastSentSeq < ball.seq) {
                 const sent = connectionManager.sendSerialized(conn, serialized);
                 if (sent) {
                   conn.lastSentSeq = ball.seq;
+                  sentCount += 1;
                 } else {
                   members.delete(conn);
                 }
               }
             }
+            const sendDoneMs = Date.now();
+            const commitMs = ball.createdAt ? new Date(ball.createdAt).getTime() : sendDoneMs;
+            logger?.debug('WebSocket ball broadcast', {
+              matchId,
+              seq: ball.seq,
+              sentCount,
+              sendDurationMs: sendDoneMs - sendStartMs,
+              commitToWsSendMs: Math.max(0, sendDoneMs - commitMs),
+            });
           }
 
           cursor = batch[batch.length - 1].seq;

@@ -4,7 +4,7 @@ import { createLogger } from './utils/logger.js';
 import { attachWebSocketServer } from './websocket/wsServer.js';
 import { checkDatabaseHealth, disconnectDatabase } from './config/prisma.js';
 import { createChatRateLimiter } from './rate-limit/chat-rate-limit.js';
-import { createGeminiProvider } from './ai/gemini.provider.js';
+import { createAiProvider } from './ai/provider.factory.js';
 import { createModerationService } from './ai/moderation.service.js';
 import { createChatService } from './chat/chat.service.js';
 import { createAskMatchService } from './ai/ask-match/ask-match.service.js';
@@ -24,13 +24,7 @@ export function createServer(config, overrides = {}) {
 
   const aiProvider =
     overrides.aiProvider ??
-    createGeminiProvider({
-      apiKey: config.GEMINI_API_KEY,
-      model: config.GEMINI_MODEL,
-      timeoutMs: config.AI_REQUEST_TIMEOUT_MS,
-      maxConcurrency: config.AI_MAX_CONCURRENCY,
-      logger,
-    });
+    createAiProvider(config, { logger }).provider;
 
   const moderationService =
     overrides.moderationService ??

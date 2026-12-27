@@ -20,6 +20,7 @@
     "worker:ai": "npm --workspace=server run worker:ai",
     "build": "npm --workspace=client run build",
     "start": "npm --workspace=server run start",
+    "selfhost": "node scripts/selfhost.mjs",
     "test": "npm --workspace=server run test",
     "test:cricket": "npm --workspace=server run test:cricket",
     "test:db": "npm --workspace=server run test:db",

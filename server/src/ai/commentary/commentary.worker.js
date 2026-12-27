@@ -1,7 +1,7 @@
 import { env } from '../../config/env.js';
 import { connectDatabase, disconnectDatabase } from '../../config/prisma.js';
 import { createLogger } from '../../utils/logger.js';
-import { createGeminiProvider } from '../gemini.provider.js';
+import { createAiProvider } from '../provider.factory.js';
 import { createCommentaryService } from './commentary.service.js';
 
 export async function startCommentaryWorker({
@@ -11,6 +11,7 @@ export async function startCommentaryWorker({
   maxAttempts = env.AI_COMMENTARY_MAX_ATTEMPTS,
   retryBaseMs = env.AI_COMMENTARY_RETRY_BASE_MS,
   maxDelayMs = env.AI_COMMENTARY_MAX_DELAY_MS,
+  matchId = null,
   provider = null,
   disconnectOnStop = true,
   logger = createLogger(env.LOG_LEVEL),
@@ -22,20 +23,18 @@ export async function startCommentaryWorker({
 
   await connectDatabase();
 
-  const activeProvider =
-    provider ??
-    createGeminiProvider({
-      apiKey: env.GEMINI_API_KEY,
-      model: env.GEMINI_MODEL,
-      timeoutMs: env.AI_REQUEST_TIMEOUT_MS,
-      maxConcurrency: concurrency,
-      logger,
-    });
+  const resolvedAi = provider
+    ? {
+        provider,
+        providerName: env.AI_PROVIDER || 'custom',
+        modelName: env.AI_PROVIDER === 'ollama' ? env.OLLAMA_MODEL : env.GEMINI_MODEL,
+      }
+    : createAiProvider(env, { maxConcurrency: concurrency, logger });
 
   const commentaryService = createCommentaryService({
-    provider: activeProvider,
-    providerName: 'gemini',
-    modelName: env.GEMINI_MODEL,
+    provider: resolvedAi.provider,
+    providerName: resolvedAi.providerName,
+    modelName: resolvedAi.modelName,
     maxAttempts,
     retryBaseMs,
     maxDelayMs,
@@ -43,7 +42,8 @@ export async function startCommentaryWorker({
   });
 
   logger.info('AI commentary worker started', {
-    model: env.GEMINI_MODEL,
+    provider: resolvedAi.providerName,
+    model: resolvedAi.modelName,
     concurrency,
     pollMs,
   });
@@ -63,7 +63,7 @@ export async function startCommentaryWorker({
     const start = Date.now();
     inFlight = (async () => {
       try {
-        const res = await commentaryService.runBatchOnce({ concurrency });
+        const res = await commentaryService.runBatchOnce({ concurrency, matchId });
         return res.claimed >= concurrency ? 0 : Math.max(0, pollMs - (Date.now() - start));
       } catch (err) {
         logger.error('Commentary worker poll cycle failed', { message: err.message });

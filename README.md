@@ -135,3 +135,14 @@ See [docs/AI_ARCHITECTURE.md](docs/AI_ARCHITECTURE.md) and [AI_USAGE.md](AI_USAG
 
 - `GET /api/matches/:id/commentary?since=0` — Ball-by-ball AI commentary status & text ordered by `seq ASC`
 - `POST /api/matches/:id/ask` — Grounded match Q&A (`{ "question": "..." }` → `{ "answer": "..." }`) backed by PostgreSQL facts
+
+## Self-Hosted Demo Deployment & Verification
+
+Krikbuzz Live is configured for zero-cost self-hosted operation (`npm run build && npm run selfhost` using `.env.selfhost`) on a single origin:
+
+- **Runtime**: Single Node.js `v22.24.0` process ([scripts/selfhost.mjs](scripts/selfhost.mjs)) serving `client/dist`, Express `/api`, WebSocket `/ws`, Outbox dispatcher, AI commentary worker, and the `demo` simulator on `127.0.0.1:4000`.
+- **Infrastructure**: Local Docker PostgreSQL 17 (`127.0.0.1:5432`), Redis 7 (`127.0.0.1:6379`), and local Ollama (`127.0.0.1:11434`, `qwen2.5:3b-instruct-q4_K_M`), all bound exclusively to loopback.
+- **Public Exposure**: Exposed temporarily via `cloudflared` Quick Tunnel (`cloudflared tunnel --url http://127.0.0.1:4000`). Quick Tunnel URLs are ephemeral and depend on host uptime (not deployed to Render).
+- **Verified Performance (Honest Summary)**:
+  - **Local 15-min 50-client benchmark (`322` balls)**: Simulator max interval `2880 ms` (`<= 3000 ms`), live WS `p50: 51 ms`, `p95: 80 ms`, `p99: 94 ms`, `max: 126 ms` (`0` missing/duplicates/out-of-order), `322/322` `GENERATED` commentary, moderation `28/28`, Ask the Match `17/17`.
+  - **Public Quick Tunnel 15-min 50-client test (`15,590` samples)**: `p50: 202 ms`, `p95: 255 ms`, `p99: 313 ms`, `0` missing/duplicates/out-of-order, `0` drops. However, `51 / 15,590` (`0.33%`) samples exceeded `1000 ms` (`max: 2516 ms`), and a simultaneous side-by-side diagnostic (`task-1843`) confirmed local loopback stayed `<= 187 ms` (`p50: 59 ms`) while public clients saw synchronized HTTP/2 tunnel/Wi-Fi WAN stalls. Accordingly, the strict `<= 1000 ms` maximum latency target is verified locally, **not** claimed over the public Quick Tunnel.
